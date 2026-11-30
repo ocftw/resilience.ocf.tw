@@ -1,0 +1,5 @@
+# Preserve old paper links, including the PDF URL printed in the poster QR code.
+/web/report/paper /web/paper/ 301
+/web/report/paper/ /web/paper/ 301
+/web/report/paper/index.html /web/paper/ 301
+/web/report/paper/web-resilience-public-paper.pdf /web/paper/web-resilience-public-paper.pdf 301
