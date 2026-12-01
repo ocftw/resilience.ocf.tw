@@ -6,3 +6,8 @@
 /web/report/paper/ /web/paper/web-resilience-public-paper.pdf 301
 /web/report/paper/index.html /web/paper/web-resilience-public-paper.pdf 301
 /web/report/paper/web-resilience-public-paper.pdf /web/paper/web-resilience-public-paper.pdf 301
+
+# Short URL for the AINTEC poster.
+/web/poster /web/paper/poster/ 301
+/web/poster/ /web/paper/poster/ 301
+/web/poster/index.html /web/paper/poster/ 301
