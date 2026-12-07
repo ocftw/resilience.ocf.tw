@@ -932,10 +932,24 @@ html.is-cover-preview #cover {
 }
 
 .portal-card--gobag {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 7rem;
   align-items: start;
   gap: 1rem;
+}
+
+.portal-card-gobag-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Keep the report link above the card-wide handbook link. */
+.portal-card-resources a:not(.portal-card-gobag-link) {
+  position: relative;
+  z-index: 1;
 }
 
 .portal-card-cover {
