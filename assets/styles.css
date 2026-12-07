@@ -907,7 +907,8 @@ html.is-cover-preview #cover {
   gap: 20px;
 }
 
-.portal-card--social .portal-card-desc {
+.portal-card--social .portal-card-desc,
+.portal-card--gobag p.portal-card-desc {
   margin-bottom: 12px;
 }
 
@@ -916,10 +917,14 @@ html.is-cover-preview #cover {
   color: var(--text-mid);
 }
 
+.portal-card-social a,
+.portal-card-resources a {
+  color: var(--cyan);
+}
+
 .portal-card-social a {
   display: inline-flex;
   align-items: center;
-  color: var(--cyan);
   text-decoration: none;
 }
 
