@@ -931,6 +931,26 @@ html.is-cover-preview #cover {
   text-decoration: underline;
 }
 
+.portal-card--gobag {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  align-items: start;
+  gap: 1rem;
+}
+
+.portal-card-cover {
+  width: 100%;
+  max-width: 7rem;
+  height: auto;
+  border-radius: 10px;
+}
+
+@media (max-width: 520px) {
+  .portal-card--gobag {
+    grid-template-columns: 1fr;
+  }
+}
+
 .portal-card-resources {
   padding-inline-start: 1.25em;
   line-height: 1.6;
