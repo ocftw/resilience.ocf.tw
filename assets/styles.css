@@ -852,10 +852,17 @@ html.is-cover-preview #cover {
 .articles-grid,
 .portals-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
   max-width: 1080px;
   margin: 0 auto;
+}
+
+.articles-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.portals-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .article-card,
