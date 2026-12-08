@@ -442,25 +442,24 @@ function initStandaloneArticle() {
 function initArticleModal() {
   const dialog = document.getElementById('article-modal');
   const content = document.getElementById('article-modal-content');
-  const templatesRoot = document.getElementById('article-templates');
-  if (!dialog || !content || !templatesRoot) {
+  if (!dialog || !content) {
     initStandaloneArticle();
     return;
   }
 
-  const templates = new Map();
-  templatesRoot.querySelectorAll('template[data-article]').forEach((tpl) => {
-    templates.set(tpl.dataset.article, tpl);
+  const articlePages = new Map();
+  document.querySelectorAll('a[data-article][href]').forEach((link) => {
+    articlePages.set(link.dataset.article, link.href);
   });
 
   let lastFocus = null;
   let scrollY = 0;
   let sessionPushed = false;
+  let pendingRequest = null;
 
   const articleUrl = (slug) => `${location.pathname}${location.search}#article/${slug}`;
   const currentSlug = () => {
-    const match = location.hash.match(/^#article\/([^/?#]+)/);
-    return match ? decodeURIComponent(match[1]) : null;
+    return location.hash.startsWith('#article/') ? articleSlugFromHref(location.hash) : null;
   };
 
   function resetModalScroll() {
@@ -468,26 +467,19 @@ function initArticleModal() {
     content.scrollTop = 0;
   }
 
-  function fill(slug) {
-    const tpl = templates.get(slug);
-    if (!tpl) return false;
-    content.replaceChildren(tpl.content.cloneNode(true));
-    const title = content.querySelector('h1');
-    if (title) {
-      title.id = 'article-modal-title';
-      title.tabIndex = -1;
-      dialog.setAttribute('aria-labelledby', 'article-modal-title');
-    }
-    resetModalScroll();
-    return true;
-  }
+  async function openArticle(slug, reason) {
+    const url = articlePages.get(slug);
+    pendingRequest?.abort();
+    const request = new AbortController();
+    pendingRequest = request;
 
-  function openArticle(slug, reason) {
-    if (!fill(slug)) {
-      location.href = `./articles/${slug}/`;
-      return;
-    }
     const wasOpen = dialog.open;
+    const loading = document.createElement('p');
+    loading.className = 'article-wrap article-wrap--modal';
+    loading.setAttribute('role', 'status');
+    loading.textContent = '載入文章中…';
+    dialog.removeAttribute('aria-labelledby');
+    content.replaceChildren(loading);
     if (!wasOpen) {
       lastFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       scrollY = window.scrollY;
@@ -496,28 +488,61 @@ function initArticleModal() {
       document.documentElement.classList.add('is-modal-open');
     }
     resetModalScroll();
-    content.querySelector('h1')?.focus({ preventScroll: true });
-    requestAnimationFrame(resetModalScroll);
+
     if (reason === 'click') {
-      const url = articleUrl(slug);
-      if (wasOpen) history.replaceState({ article: slug }, '', url);
+      if (wasOpen) history.replaceState(history.state, '', articleUrl(slug));
       else {
-        history.pushState({ article: slug }, '', url);
+        history.pushState({ articleModal: true }, '', articleUrl(slug));
         sessionPushed = true;
       }
-    } else if (reason === 'boot') {
-      history.replaceState({ article: slug }, '', articleUrl(slug));
-      sessionPushed = false;
+    }
+
+    try {
+      const response = await fetch(url, { signal: request.signal, mode: 'same-origin' });
+      if (!response.ok) throw new Error('Article request failed');
+      // 在插入頁面前解析文章並處理相對網址，避免以首頁路徑載入圖片。
+      const template = document.createElement('template');
+      template.innerHTML = await response.text();
+      if (request.signal.aborted) return;
+      const article = template.content.querySelector('article.article-wrap');
+      const title = article?.querySelector('h1');
+      if (!title) throw new Error('Article content is missing');
+
+      article.querySelectorAll('[href], [src]').forEach((element) => {
+        for (const attribute of ['href', 'src']) {
+          const value = element.getAttribute(attribute);
+          if (!value || value.startsWith('#')) continue;
+          element.setAttribute(attribute, new URL(value, response.url || url).href);
+        }
+      });
+
+      title.id = 'article-modal-title';
+      title.tabIndex = -1;
+      content.replaceChildren(article);
+      dialog.setAttribute('aria-labelledby', title.id);
+      resetModalScroll();
+      title.focus({ preventScroll: true });
+    } catch {
+      if (request.signal.aborted) return;
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = '開啟獨立文章頁';
+      link.dataset.articleFallback = '';
+      loading.replaceChildren('無法載入文章。', link);
+    } finally {
+      if (pendingRequest === request) pendingRequest = null;
     }
   }
 
   function reallyClose() {
+    pendingRequest?.abort();
     if (dialog.open) dialog.close();
   }
 
   function requestClose() {
     if (sessionPushed) {
       sessionPushed = false;
+      reallyClose();
       history.back();
       return;
     }
@@ -529,6 +554,7 @@ function initArticleModal() {
   }
 
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
     document.documentElement.classList.remove('is-modal-open');
     resetModalScroll();
     content.replaceChildren();
@@ -572,17 +598,18 @@ function initArticleModal() {
   document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (link.target === '_blank') return;
+    if (event.defaultPrevented || link.target === '_blank' || link.hasAttribute('data-article-fallback')) return;
+    if (new URL(link.href, location.href).origin !== location.origin) return;
     const slug = link.dataset.article || articleSlugFromHref(link.getAttribute('href'));
-    if (!slug || !templates.has(slug)) return;
+    if (!articlePages.has(slug)) return;
     event.preventDefault();
     openArticle(slug, 'click');
   });
 
   window.addEventListener('popstate', () => {
     const slug = currentSlug();
-    if (slug && templates.has(slug)) {
-      sessionPushed = false;
+    if (articlePages.has(slug)) {
+      sessionPushed = Boolean(history.state?.articleModal);
       openArticle(slug, 'pop');
       return;
     }
@@ -591,7 +618,10 @@ function initArticleModal() {
   });
 
   const initial = currentSlug();
-  if (initial && templates.has(initial)) openArticle(initial, 'boot');
+  if (articlePages.has(initial)) {
+    sessionPushed = Boolean(history.state?.articleModal);
+    openArticle(initial, 'boot');
+  }
 }
 
 function init() {
