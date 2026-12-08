@@ -939,19 +939,20 @@ html.is-cover-preview #cover {
 .portal-card-social a,
 .portal-card-resources a {
   color: var(--cyan);
+  text-decoration: none;
 }
 
 .portal-card-social a {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
 }
 
 .portal-card-social a i {
   margin-right: 0.3em;
 }
 
-.portal-card-social a:hover {
+.portal-card-social a:hover,
+.portal-card-resources a:hover {
   text-decoration: underline;
 }
 
