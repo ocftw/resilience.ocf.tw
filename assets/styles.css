@@ -1001,6 +1001,10 @@ html.is-cover-preview #cover {
     grid-template-columns: minmax(30rem, 1fr) minmax(0, 1fr);
   }
 
+  .portal-card--gobag {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+  }
+
   .portal-card--social {
     padding-inline: 20px;
   }
