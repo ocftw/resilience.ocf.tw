@@ -991,6 +991,21 @@ html.is-cover-preview #cover {
   object-position: top;
 }
 
+@media (800px < width < 1095px) {
+  .portals-grid-row {
+    grid-template-columns: minmax(30rem, 1fr) minmax(0, 1fr);
+  }
+
+  .portal-card--social {
+    padding-inline: 20px;
+  }
+
+  .portal-card-cover img {
+    object-fit: contain;
+    object-position: center;
+  }
+}
+
 @media (max-width: 520px) {
   .portal-card--gobag {
     grid-template-columns: 1fr;
