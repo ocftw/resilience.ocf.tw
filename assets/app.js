@@ -89,7 +89,7 @@ function syncChrome() {
   });
   syncNavCurrent();
 
-  if (!allowHashSync || location.hash.startsWith('#article/')) return;
+  if (!allowHashSync || history.state?.articleModal || location.hash.startsWith('#article/')) return;
   const nextHash = `#${section}`;
   if (location.hash !== nextHash) {
     history.replaceState(null, '', `${location.pathname}${location.search}${nextHash}`);
@@ -430,12 +430,7 @@ function initStandaloneArticle() {
       event.preventDefault();
       const preferReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       target.scrollIntoView({ behavior: preferReduce ? 'auto' : 'smooth', block: 'start' });
-      return;
     }
-    const slug = articleSlugFromHref(href);
-    if (!slug) return;
-    event.preventDefault();
-    location.href = `${home}#article/${slug}`;
   });
 }
 
@@ -447,6 +442,11 @@ function initArticleModal() {
     return;
   }
 
+  // 固定首頁的資源基準，讓 History API 切換到文章路徑後仍能正確解析相對網址。
+  const base = document.createElement('base');
+  base.href = new URL('./', location.href).href;
+  document.head.prepend(base);
+
   const articlePages = new Map();
   document.querySelectorAll('a[data-article][href]').forEach((link) => {
     articlePages.set(link.dataset.article, link.href);
@@ -454,13 +454,11 @@ function initArticleModal() {
 
   let lastFocus = null;
   let scrollY = 0;
-  let sessionPushed = false;
   let pendingRequest = null;
 
-  const articleUrl = (slug) => `${location.pathname}${location.search}#article/${slug}`;
-  const currentSlug = () => {
-    return location.hash.startsWith('#article/') ? articleSlugFromHref(location.hash) : null;
-  };
+  const homeArticlesUrl = new URL(location.href);
+  homeArticlesUrl.hash = 'articles';
+  const legacySlug = () => location.hash.startsWith('#article/') ? articleSlugFromHref(location.hash) : null;
 
   function resetModalScroll() {
     dialog.scrollTop = 0;
@@ -489,12 +487,13 @@ function initArticleModal() {
     }
     resetModalScroll();
 
-    if (reason === 'click') {
-      if (wasOpen) history.replaceState(history.state, '', articleUrl(slug));
-      else {
-        history.pushState({ articleModal: true }, '', articleUrl(slug));
-        sessionPushed = true;
-      }
+    if (reason === 'click' && !wasOpen) {
+      history.pushState({ articleModal: slug, returnWithBack: true }, '', url);
+    } else if (reason !== 'pop') {
+      history.replaceState({
+        articleModal: slug,
+        returnWithBack: Boolean(history.state?.returnWithBack),
+      }, '', url);
     }
 
     try {
@@ -540,17 +539,14 @@ function initArticleModal() {
   }
 
   function requestClose() {
-    if (sessionPushed) {
-      sessionPushed = false;
-      reallyClose();
+    if (!dialog.open) return;
+    reallyClose();
+    if (history.state?.returnWithBack) {
       history.back();
       return;
     }
-    if (currentSlug()) {
-      history.replaceState({}, '', `${location.pathname}${location.search}#articles`);
-    }
-    reallyClose();
-    document.getElementById('articles')?.scrollIntoView({ block: 'start' });
+    history.replaceState(null, '', homeArticlesUrl);
+    scrollY = document.getElementById('articles')?.offsetTop ?? scrollY;
   }
 
   dialog.addEventListener('close', () => {
@@ -579,7 +575,7 @@ function initArticleModal() {
 
   dialog.querySelector('[data-article-close]')?.addEventListener('click', requestClose);
 
-  // 目錄與註釋是頁內錨點；modal 內改 hash 會蓋掉 #article/slug，改為就地捲動
+  // 目錄與註釋在彈窗內捲動，保留正式文章網址。
   content.addEventListener('click', (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -599,29 +595,25 @@ function initArticleModal() {
     const link = event.target.closest('a[href]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (event.defaultPrevented || link.target === '_blank' || link.hasAttribute('data-article-fallback')) return;
-    if (new URL(link.href, location.href).origin !== location.origin) return;
-    const slug = link.dataset.article || articleSlugFromHref(link.getAttribute('href'));
-    if (!articlePages.has(slug)) return;
+    const slug = link.dataset.article || articleSlugFromHref(link.href);
+    if (link.href !== articlePages.get(slug)) return;
     event.preventDefault();
     openArticle(slug, 'click');
   });
 
   window.addEventListener('popstate', () => {
-    const slug = currentSlug();
+    const slug = history.state?.articleModal;
     if (articlePages.has(slug)) {
-      sessionPushed = Boolean(history.state?.articleModal);
       openArticle(slug, 'pop');
       return;
     }
-    sessionPushed = false;
-    if (dialog.open) reallyClose();
+    const legacy = legacySlug();
+    if (articlePages.has(legacy)) openArticle(legacy, 'boot');
+    else reallyClose();
   });
 
-  const initial = currentSlug();
-  if (articlePages.has(initial)) {
-    sessionPushed = Boolean(history.state?.articleModal);
-    openArticle(initial, 'boot');
-  }
+  const initial = legacySlug();
+  if (articlePages.has(initial)) openArticle(initial, 'boot');
 }
 
 function init() {
