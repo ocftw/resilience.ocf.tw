@@ -852,10 +852,17 @@ html.is-cover-preview #cover {
 .articles-grid,
 .portals-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 20px;
   max-width: 1080px;
   margin: 0 auto;
+}
+
+.articles-grid {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.portals-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .article-card,
@@ -885,11 +892,23 @@ html.is-cover-preview #cover {
   transform: translateY(-4px);
 }
 
+.portal-card--illustrated,
+.portal-card--gobag {
+  padding: 0;
+  overflow: hidden;
+}
+
+.portal-card-content {
+  padding: 28px 28px 24px;
+}
+
+.portal-card--illustrated .portal-card-content {
+  padding-top: 18px;
+}
+
 .portal-card-image {
   aspect-ratio: 1.756;
   overflow: hidden;
-  border-radius: 10px;
-  margin-bottom: 18px;
 }
 
 .portal-card-image img {
@@ -912,27 +931,28 @@ html.is-cover-preview #cover {
   margin-bottom: 12px;
 }
 
-.portal-card-social {
-  font-size: 14px;
-  color: var(--text-mid);
+.portal-card-social,
+.portal-card-resources {
+  line-height: 21.6px;
 }
 
 .portal-card-social a,
 .portal-card-resources a {
   color: var(--cyan);
+  text-decoration: none;
 }
 
 .portal-card-social a {
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
 }
 
 .portal-card-social a i {
   margin-right: 0.3em;
 }
 
-.portal-card-social a:hover {
+.portal-card-social a:hover,
+.portal-card-resources a:hover {
   text-decoration: underline;
 }
 
@@ -940,28 +960,55 @@ html.is-cover-preview #cover {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 7rem;
-  align-items: start;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) min(34%, 12rem);
 }
 
 .portal-card-gobag-link::after {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
 }
 
 /* Keep the report link above the card-wide handbook link. */
 .portal-card-resources a:not(.portal-card-gobag-link) {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .portal-card-cover {
+  position: relative;
   width: 100%;
-  max-width: 7rem;
-  height: auto;
-  border-radius: 10px;
+  aspect-ratio: 720 / 1017;
+  align-self: stretch;
+}
+
+.portal-card-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+@media (800px < width < 1095px) {
+  .portals-grid-row {
+    grid-template-columns: minmax(30rem, 1fr) minmax(0, 1fr);
+  }
+
+  .portal-card--gobag {
+    grid-template-columns: minmax(0, 1fr) 12rem;
+  }
+
+  .portal-card--social {
+    padding-inline: 20px;
+  }
+
+  .portal-card-cover img {
+    object-fit: contain;
+    object-position: center;
+  }
 }
 
 @media (max-width: 520px) {
@@ -972,7 +1019,6 @@ html.is-cover-preview #cover {
 
 .portal-card-resources {
   padding-inline-start: 1.25em;
-  line-height: 1.6;
 }
 
 .portal-card-resources li + li {
@@ -1004,11 +1050,18 @@ html.is-cover-preview #cover {
 
 .article-card h3,
 .portal-card h3 {
-  font-size: 20px;
   font-weight: 400;
   color: var(--navy);
   line-height: 1.4;
   margin-bottom: 8px;
+}
+
+.article-card h3 {
+  font-size: 20px;
+}
+
+.portal-card h3 {
+  font-size: 18px;
 }
 
 .article-card-sub {
@@ -1018,6 +1071,7 @@ html.is-cover-preview #cover {
   margin-bottom: 22px;
 }
 
+.portal-card-social,
 .portal-card-desc {
   font-size: 13.5px;
   color: var(--text-mid);
@@ -1069,6 +1123,7 @@ html.is-cover-preview #cover {
 }
 
 .portals-inner {
+  width: 100%;
   max-width: 1080px;
   margin: 0 auto;
 }
