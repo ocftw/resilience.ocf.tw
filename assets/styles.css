@@ -997,7 +997,7 @@ html.is-cover-preview #cover {
   }
 
   .portal-card--gobag {
-    grid-template-columns: minmax(0, 1fr) 11rem;
+    grid-template-columns: minmax(0, 1fr) 12rem;
   }
 
   .portal-card--social {
