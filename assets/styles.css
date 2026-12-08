@@ -907,7 +907,8 @@ html.is-cover-preview #cover {
   gap: 20px;
 }
 
-.portal-card--social .portal-card-desc {
+.portal-card--social .portal-card-desc,
+.portal-card--gobag p.portal-card-desc {
   margin-bottom: 12px;
 }
 
@@ -916,10 +917,14 @@ html.is-cover-preview #cover {
   color: var(--text-mid);
 }
 
+.portal-card-social a,
+.portal-card-resources a {
+  color: var(--cyan);
+}
+
 .portal-card-social a {
   display: inline-flex;
   align-items: center;
-  color: var(--cyan);
   text-decoration: none;
 }
 
@@ -929,6 +934,49 @@ html.is-cover-preview #cover {
 
 .portal-card-social a:hover {
   text-decoration: underline;
+}
+
+.portal-card--gobag {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7rem;
+  align-items: start;
+  gap: 1rem;
+}
+
+.portal-card-gobag-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Keep the report link above the card-wide handbook link. */
+.portal-card-resources a:not(.portal-card-gobag-link) {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-card-cover {
+  width: 100%;
+  max-width: 7rem;
+  height: auto;
+  border-radius: 10px;
+}
+
+@media (max-width: 520px) {
+  .portal-card--gobag {
+    grid-template-columns: 1fr;
+  }
+}
+
+.portal-card-resources {
+  padding-inline-start: 1.25em;
+  line-height: 1.6;
+}
+
+.portal-card-resources li + li {
+  margin-top: 0.4em;
 }
 
 .card-top {
