@@ -1031,11 +1031,18 @@ html.is-cover-preview #cover {
 
 .article-card h3,
 .portal-card h3 {
-  font-size: 20px;
   font-weight: 400;
   color: var(--navy);
   line-height: 1.4;
   margin-bottom: 8px;
+}
+
+.article-card h3 {
+  font-size: 20px;
+}
+
+.portal-card h3 {
+  font-size: 18px;
 }
 
 .article-card-sub {
