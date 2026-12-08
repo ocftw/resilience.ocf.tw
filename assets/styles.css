@@ -931,6 +931,11 @@ html.is-cover-preview #cover {
   margin-bottom: 12px;
 }
 
+.portal-card-social,
+.portal-card-resources {
+  line-height: 21.6px;
+}
+
 .portal-card-social {
   font-size: 14px;
   color: var(--text-mid);
@@ -1014,7 +1019,6 @@ html.is-cover-preview #cover {
 
 .portal-card-resources {
   padding-inline-start: 1.25em;
-  line-height: 1.6;
 }
 
 .portal-card-resources li + li {
